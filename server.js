@@ -4,6 +4,7 @@ const cors = require('cors');
 const multer = require('multer');
 const path = require('path');
 const crypto = require('crypto');
+const WebSocket = require('ws');
 const { createClient } = require('@supabase/supabase-js');
 
 const app = express();
@@ -11,8 +12,10 @@ const PORT = process.env.PORT || 3000;
 
 const supabase = createClient(
   process.env.SUPABASE_URL,
-  process.env.SUPABASE_SERVICE_KEY
+  process.env.SUPABASE_SERVICE_KEY,
+  { realtime: { transport: WebSocket } }
 );
+
 const BUCKET = process.env.SUPABASE_BUCKET || 'files';
 const ADMIN_NAME = process.env.ADMIN_NAME || 'ShowYT';
 
@@ -164,7 +167,7 @@ app.post('/api/files', upload.single('file'), async (req, res) => {
   if (upErr) return res.status(500).json({ error: upErr.message });
   const { data: pub } = supabase.storage.from(BUCKET).getPublicUrl(key);
   const row = {
-    category, title: title.slice(0, 80), desc: desc.slice(0, 500),
+    category, title: title.slice(0, 80), description: desc.slice(0, 500),
     file_name: req.file.originalname, file_size: req.file.size,
     file_url: pub.publicUrl, author,
     date: new Date().toISOString().slice(0, 10), ts: Date.now()
@@ -197,7 +200,7 @@ app.post('/api/admin/achievements', async (req, res) => {
   res.json({ ok: true });
 });
 
-/* ─── sync achievements (авто) ─── */
+/* ─── sync achievements ─── */
 app.post('/api/user/:name/sync-achievements', async (req, res) => {
   const { list } = req.body || {};
   const { data: u } = await supabase.from('users').select('achievements').eq('name', req.params.name).maybeSingle();
