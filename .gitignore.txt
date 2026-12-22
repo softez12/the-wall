@@ -1,4 +1,4 @@
-the-wall/
-├── render.yaml
-└── public/
-    └── index.html
+node_modules/
+.env
+.DS_Store
+*.log
