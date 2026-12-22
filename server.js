@@ -10,11 +10,17 @@ const { createClient } = require('@supabase/supabase-js');
 const app = express();
 const PORT = process.env.PORT || 3000;
 
-const supabase = createClient(
-  process.env.SUPABASE_URL,
-  process.env.SUPABASE_SERVICE_KEY,
-  { realtime: { transport: WebSocket } }
-);
+// Проверка обязательных переменных окружения
+const SUPABASE_URL = process.env.SUPABASE_URL;
+const SUPABASE_SERVICE_KEY = process.env.SUPABASE_SERVICE_KEY;
+if (!SUPABASE_URL || !SUPABASE_SERVICE_KEY) {
+  console.error('ERROR: SUPABASE_URL и SUPABASE_SERVICE_KEY обязательны');
+  process.exit(1);
+}
+
+const supabase = createClient(SUPABASE_URL, SUPABASE_SERVICE_KEY, {
+  realtime: { transport: WebSocket }
+});
 
 const BUCKET = process.env.SUPABASE_BUCKET || 'files';
 const ADMIN_NAME = process.env.ADMIN_NAME || 'ShowYT';
@@ -216,4 +222,4 @@ app.get('*', (req, res) => {
   res.sendFile(path.join(__dirname, 'public', 'index.html'));
 });
 
-app.listen(PORT, () => console.log(`The Wall running on ${PORT}`));
+app.listen(PORT, '0.0.0.0', () => console.log(`The Wall running on ${PORT}`));
