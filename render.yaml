@@ -1,10 +1,5 @@
 services:
   - type: web
     name: the-wall
-    runtime: node
-    plan: free
-    buildCommand: npm install
-    startCommand: npm start
-    envVars:
-      - key: NODE_VERSION
-        value: 18.0.0
+    runtime: static
+    staticPublishPath: ./public
