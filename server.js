@@ -4,15 +4,14 @@ const cors = require('cors');
 const multer = require('multer');
 const path = require('path');
 const crypto = require('crypto');
-const WebSocket = require('ws');
 const { createClient } = require('@supabase/supabase-js');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
 
-/* ─── проверка env ─── */
-const SUPABASE_URL = process.env.SUPABASE_URL;
-const SUPABASE_SERVICE_KEY = process.env.SUPABASE_SERVICE_KEY;
+/* ─── env ─── */
+const SUPABASE_URL = (process.env.SUPABASE_URL || '').trim().replace(/\/+$/, '');
+const SUPABASE_SERVICE_KEY = (process.env.SUPABASE_SERVICE_KEY || '').trim();
 
 if (!SUPABASE_URL || !SUPABASE_SERVICE_KEY) {
   console.error('❌ FATAL: SUPABASE_URL и SUPABASE_SERVICE_KEY обязательны');
@@ -20,11 +19,33 @@ if (!SUPABASE_URL || !SUPABASE_SERVICE_KEY) {
 }
 
 console.log('✅ SUPABASE_URL:', SUPABASE_URL);
-console.log('✅ SUPABASE_SERVICE_KEY: set (' + SUPABASE_SERVICE_KEY.slice(0, 10) + '...)');
+console.log('✅ SUPABASE_SERVICE_KEY:', SUPABASE_SERVICE_KEY.slice(0, 12) + '...');
+if (SUPABASE_SERVICE_KEY.startsWith('sb_secret_')) {
+  console.warn('⚠️  используется новый sb_secret_ ключ. если fetch failed не уходит — возьми Legacy service_role (eyJ...) в Supabase → Settings → API Keys → Legacy.');
+}
+
+/* ─── кастомный fetch: таймаут + User-Agent + ретрай ─── */
+async function safeFetch(url, opts = {}) {
+  const ctrl = new AbortController();
+  const t = setTimeout(() => ctrl.abort(), 15000);
+  try {
+    const res = await fetch(url, {
+      ...opts,
+      signal: ctrl.signal,
+      headers: {
+        'User-Agent': 'the-wall-backend/2.0 (+render)',
+        ...(opts.headers || {})
+      }
+    });
+    return res;
+  } finally {
+    clearTimeout(t);
+  }
+}
 
 const supabase = createClient(SUPABASE_URL, SUPABASE_SERVICE_KEY, {
-  realtime: { transport: WebSocket },
-  auth: { persistSession: false }
+  auth: { persistSession: false },
+  global: { fetch: safeFetch }
 });
 
 const BUCKET = process.env.SUPABASE_BUCKET || 'files';
@@ -37,15 +58,29 @@ app.use(express.static(path.join(__dirname, 'public')));
 const upload = multer({ storage: multer.memoryStorage(), limits: { fileSize: 25 * 1024 * 1024 } });
 const sha = s => crypto.createHash('sha256').update(s).digest('hex');
 
-/* ─── health check ─── */
+/* ─── health ─── */
 app.get('/api/health', async (_req, res) => {
-  try {
-    const { error } = await supabase.from('users').select('name').limit(1);
-    if (error) return res.status(500).json({ ok: false, stage: 'supabase', error: error.message });
-    res.json({ ok: true, supabase: 'reachable' });
-  } catch (e) {
-    res.status(500).json({ ok: false, stage: 'fetch', error: e.message, cause: e.cause?.message });
+  let lastErr = null;
+  for (let i = 0; i < 3; i++) {
+    try {
+      const { error } = await supabase.from('users').select('name').limit(1);
+      if (error) {
+        lastErr = { stage: 'supabase', error: error.message, details: error.details, hint: error.hint, code: error.code };
+      } else {
+        return res.json({ ok: true, supabase: 'reachable', url: SUPABASE_URL });
+      }
+    } catch (e) {
+      lastErr = {
+        stage: 'fetch',
+        error: e.message,
+        cause: e.cause?.message,
+        code: e.cause?.code,
+        errno: e.cause?.errno
+      };
+    }
+    await new Promise(r => setTimeout(r, 1000));
   }
+  res.status(500).json({ ok: false, ...lastErr });
 });
 
 /* ─── users ─── */
@@ -58,7 +93,7 @@ app.post('/api/register', async (req, res) => {
     if (!/^\S+@\S+\.\S+$/.test(email)) return res.status(400).json({ error: 'Некорректный email' });
 
     const { data: exist, error: exErr } = await supabase.from('users').select('name').eq('name', name).maybeSingle();
-    if (exErr) return res.status(500).json({ error: 'Supabase: ' + exErr.message });
+    if (exErr) return res.status(500).json({ error: 'Supabase: ' + exErr.message, code: exErr.code });
     if (exist) return res.status(409).json({ error: 'Ник занят' });
 
     const row = {
@@ -71,10 +106,10 @@ app.post('/api/register', async (req, res) => {
       banned: false
     };
     const { error } = await supabase.from('users').insert(row);
-    if (error) return res.status(500).json({ error: 'Supabase: ' + error.message });
+    if (error) return res.status(500).json({ error: 'Supabase: ' + error.message, code: error.code });
     res.json({ ok: true, user: { ...row, pass_hash: undefined } });
   } catch (e) {
-    res.status(500).json({ error: e.message, cause: e.cause?.message });
+    res.status(500).json({ error: e.message, cause: e.cause?.message, code: e.cause?.code });
   }
 });
 
@@ -87,7 +122,7 @@ app.post('/api/login', async (req, res) => {
     if (u.banned) return res.status(403).json({ error: 'Вы забанены' });
     res.json({ ok: true, user: { ...u, pass_hash: undefined } });
   } catch (e) {
-    res.status(500).json({ error: e.message, cause: e.cause?.message });
+    res.status(500).json({ error: e.message, cause: e.cause?.message, code: e.cause?.code });
   }
 });
 
@@ -96,10 +131,10 @@ app.get('/api/users', async (_req, res) => {
     const { data, error } = await supabase.from('users')
       .select('name,email,bio,joined,avatar,banner,tags,color,effect,score,hours,messages,achievements,banned')
       .order('joined', { ascending: true });
-    if (error) return res.status(500).json({ error: 'Supabase: ' + error.message });
+    if (error) return res.status(500).json({ error: 'Supabase: ' + error.message, code: error.code });
     res.json(data || []);
   } catch (e) {
-    res.status(500).json({ error: e.message, cause: e.cause?.message });
+    res.status(500).json({ error: e.message, cause: e.cause?.message, code: e.cause?.code });
   }
 });
 
@@ -111,7 +146,7 @@ app.get('/api/user/:name', async (req, res) => {
     if (error || !data) return res.status(404).json({ error: 'Не найден' });
     res.json(data);
   } catch (e) {
-    res.status(500).json({ error: e.message, cause: e.cause?.message });
+    res.status(500).json({ error: e.message, cause: e.cause?.message, code: e.cause?.code });
   }
 });
 
@@ -130,10 +165,10 @@ app.put('/api/user/:name', async (req, res) => {
       patch.name = p.name;
     }
     const { error } = await supabase.from('users').update(patch).eq('name', auth_name);
-    if (error) return res.status(500).json({ error: error.message });
+    if (error) return res.status(500).json({ error: error.message, code: error.code });
     res.json({ ok: true });
   } catch (e) {
-    res.status(500).json({ error: e.message, cause: e.cause?.message });
+    res.status(500).json({ error: e.message, cause: e.cause?.message, code: e.cause?.code });
   }
 });
 
@@ -147,7 +182,7 @@ app.post('/api/user/:name/heartbeat', async (req, res) => {
     if (error) return res.status(500).json({ error: error.message });
     res.json({ ok: true });
   } catch (e) {
-    res.status(500).json({ error: e.message });
+    res.status(500).json({ error: e.message, cause: e.cause?.message, code: e.cause?.code });
   }
 });
 
@@ -157,7 +192,7 @@ app.get('/api/chat', async (_req, res) => {
     const { data, error } = await supabase.from('chat').select('*').order('ts', { ascending: true }).limit(200);
     if (error) return res.status(500).json({ error: error.message });
     res.json(data || []);
-  } catch (e) { res.status(500).json({ error: e.message }); }
+  } catch (e) { res.status(500).json({ error: e.message, cause: e.cause?.message, code: e.cause?.code }); }
 });
 app.post('/api/chat', async (req, res) => {
   try {
@@ -173,7 +208,7 @@ app.post('/api/chat', async (req, res) => {
     if (error) return res.status(500).json({ error: error.message });
     await supabase.from('users').update({ messages: (u.messages || 0) + 1 }).eq('name', author);
     res.json({ ok: true });
-  } catch (e) { res.status(500).json({ error: e.message }); }
+  } catch (e) { res.status(500).json({ error: e.message, cause: e.cause?.message, code: e.cause?.code }); }
 });
 
 /* ─── posts ─── */
@@ -182,7 +217,7 @@ app.get('/api/posts', async (_req, res) => {
     const { data, error } = await supabase.from('posts').select('*').order('ts', { ascending: false }).limit(200);
     if (error) return res.status(500).json({ error: error.message });
     res.json(data || []);
-  } catch (e) { res.status(500).json({ error: e.message }); }
+  } catch (e) { res.status(500).json({ error: e.message, cause: e.cause?.message, code: e.cause?.code }); }
 });
 app.post('/api/posts', async (req, res) => {
   try {
@@ -195,7 +230,7 @@ app.post('/api/posts', async (req, res) => {
     });
     if (error) return res.status(500).json({ error: error.message });
     res.json({ ok: true });
-  } catch (e) { res.status(500).json({ error: e.message }); }
+  } catch (e) { res.status(500).json({ error: e.message, cause: e.cause?.message, code: e.cause?.code }); }
 });
 app.post('/api/posts/:id/view', async (req, res) => {
   try {
@@ -204,7 +239,7 @@ app.post('/api/posts/:id/view', async (req, res) => {
     if (!p) return res.status(404).json({ error: 'no' });
     await supabase.from('posts').update({ views: (p.views || 0) + 1 }).eq('id', id);
     res.json({ ok: true, views: (p.views || 0) + 1 });
-  } catch (e) { res.status(500).json({ error: e.message }); }
+  } catch (e) { res.status(500).json({ error: e.message, cause: e.cause?.message, code: e.cause?.code }); }
 });
 
 /* ─── files ─── */
@@ -213,7 +248,7 @@ app.get('/api/files', async (_req, res) => {
     const { data, error } = await supabase.from('files').select('*').order('ts', { ascending: false }).limit(200);
     if (error) return res.status(500).json({ error: error.message });
     res.json(data || []);
-  } catch (e) { res.status(500).json({ error: e.message }); }
+  } catch (e) { res.status(500).json({ error: e.message, cause: e.cause?.message, code: e.cause?.code }); }
 });
 app.post('/api/files', upload.single('file'), async (req, res) => {
   try {
@@ -235,7 +270,7 @@ app.post('/api/files', upload.single('file'), async (req, res) => {
     const { data, error } = await supabase.from('files').insert(row).select().single();
     if (error) return res.status(500).json({ error: error.message });
     res.json(data);
-  } catch (e) { res.status(500).json({ error: e.message }); }
+  } catch (e) { res.status(500).json({ error: e.message, cause: e.cause?.message, code: e.cause?.code }); }
 });
 
 /* ─── admin ─── */
@@ -245,7 +280,7 @@ app.post('/api/admin/ban', async (req, res) => {
     if (auth_name !== ADMIN_NAME) return res.status(403).json({ error: 'Только админ' });
     await supabase.from('users').update({ banned: !!banned }).eq('name', target);
     res.json({ ok: true });
-  } catch (e) { res.status(500).json({ error: e.message }); }
+  } catch (e) { res.status(500).json({ error: e.message, cause: e.cause?.message, code: e.cause?.code }); }
 });
 app.post('/api/admin/score', async (req, res) => {
   try {
@@ -256,7 +291,7 @@ app.post('/api/admin/score', async (req, res) => {
     const ns = Math.max(0, (u.score || 0) + (Number(delta) || 0));
     await supabase.from('users').update({ score: ns }).eq('name', target);
     res.json({ ok: true, score: ns });
-  } catch (e) { res.status(500).json({ error: e.message }); }
+  } catch (e) { res.status(500).json({ error: e.message, cause: e.cause?.message, code: e.cause?.code }); }
 });
 app.post('/api/admin/achievements', async (req, res) => {
   try {
@@ -264,7 +299,7 @@ app.post('/api/admin/achievements', async (req, res) => {
     if (auth_name !== ADMIN_NAME) return res.status(403).json({ error: 'Только админ' });
     await supabase.from('users').update({ achievements: achievements || [] }).eq('name', target);
     res.json({ ok: true });
-  } catch (e) { res.status(500).json({ error: e.message }); }
+  } catch (e) { res.status(500).json({ error: e.message, cause: e.cause?.message, code: e.cause?.code }); }
 });
 
 /* ─── sync achievements ─── */
@@ -276,7 +311,7 @@ app.post('/api/user/:name/sync-achievements', async (req, res) => {
     const merged = Array.from(new Set([...(u.achievements || []), ...(list || [])]));
     await supabase.from('users').update({ achievements: merged }).eq('name', req.params.name);
     res.json({ ok: true, achievements: merged });
-  } catch (e) { res.status(500).json({ error: e.message }); }
+  } catch (e) { res.status(500).json({ error: e.message, cause: e.cause?.message, code: e.cause?.code }); }
 });
 
 /* ─── fallback ─── */
