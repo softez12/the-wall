@@ -1,5 +1,15 @@
 services:
   - type: web
     name: the-wall
-    runtime: static
-    staticPublishPath: ./public
+    runtime: node
+    buildCommand: npm install
+    startCommand: node server.js
+    envVars:
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_SERVICE_KEY
+        sync: false
+      - key: SUPABASE_BUCKET
+        value: files
+      - key: ADMIN_NAME
+        value: ShowYT
