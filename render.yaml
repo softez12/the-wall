@@ -12,4 +12,8 @@ services:
       - key: SUPABASE_BUCKET
         value: files
       - key: ADMIN_NAME
-        value: ShowYT
+        value: Show
+      - key: LAUNCHER_URL
+        value: https://workupload.com/file/C98zpcuprnP
+      - key: LAUNCHER_VERSION
+        value: v2.0

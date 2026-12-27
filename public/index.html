@@ -247,6 +247,31 @@ html[data-theme="summer"] .forum-tab.active{color:#431407}
 @media(max-width:900px){.header{padding:14px 18px;flex-wrap:wrap;justify-content:center}.nav{order:3;width:100%;justify-content:center}.features{grid-template-columns:1fr}.hero{padding:80px 18px 110px}.footer{flex-direction:column;text-align:center}}
 @media(max-width:520px){.community .stats-row{grid-template-columns:1fr}.hero-actions .btn{width:100%}.acc-actions{flex-direction:column}.admin-user{flex-wrap:wrap}.admin-user .actions{width:100%;justify-content:flex-end}.ach-grid{grid-template-columns:repeat(auto-fill,minmax(120px,1fr))}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}#particles{display:none}}
+
+.launcher-card{margin-bottom:16px;padding:22px;border-radius:20px;background:linear-gradient(135deg,rgba(169,139,255,.16),rgba(124,92,224,.08));border:1px solid var(--border-hi);display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+.launcher-card .lc-ico{width:56px;height:56px;border-radius:16px;background:linear-gradient(135deg,var(--accent),var(--accent-3));display:flex;align-items:center;justify-content:center;font-size:26px;flex-shrink:0}
+.launcher-card .lc-info{flex:1;min-width:200px}
+.launcher-card .lc-info h4{font-size:17px;font-weight:800;color:var(--text)}
+.launcher-card .lc-info p{font-size:12.5px;color:var(--muted);margin-top:4px}
+.search-row{display:flex;gap:10px;margin-bottom:14px;flex-wrap:wrap}
+.search-row input{flex:1;min-width:200px;background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:11px 14px;color:var(--text);font-size:13.5px;font-family:inherit;outline:none}
+.search-row input:focus{border-color:var(--accent-2);box-shadow:0 0 0 4px var(--glow)}
+.del-btn{padding:6px 12px;border-radius:9px;background:rgba(244,63,94,.12);border:1px solid rgba(244,63,94,.35);color:#fda4af;font-size:11.5px;font-weight:700;cursor:pointer;font-family:inherit}
+.del-btn:hover{background:rgba(244,63,94,.25)}
+.admin-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;margin-bottom:18px}
+.admin-stat{padding:16px;border-radius:16px;background:var(--bg-2);border:1px solid var(--border);text-align:center}
+.admin-stat .v{font-size:26px;font-weight:800;color:var(--text)}
+.admin-stat .l{font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted-2);margin-top:4px;font-weight:700}
+#toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%) translateY(80px);z-index:200;background:var(--bg-2);border:1px solid var(--border-hi);color:var(--text);padding:12px 20px;border-radius:14px;font-size:13.5px;font-weight:600;box-shadow:0 16px 40px rgba(0,0,0,.4);opacity:0;transition:all .3s;pointer-events:none;max-width:90vw;text-align:center}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.banned-badge{padding:4px 10px;border-radius:999px;background:rgba(244,63,94,.15);border:1px solid rgba(244,63,94,.4);color:#fda4af;font-size:10.5px;font-weight:700}
+.self{padding:4px 10px;border-radius:999px;background:var(--glow);color:var(--accent-2);font-size:10.5px;font-weight:700}
+.score-badge{padding:4px 10px;border-radius:999px;background:var(--glow);color:var(--accent-2);font-size:10.5px;font-weight:700}
+.deploy-steps{font-size:13px;line-height:1.7;color:var(--muted)}
+.deploy-steps b{color:var(--text)}
+.deploy-steps code{background:var(--bg);padding:2px 6px;border-radius:6px;font-size:12px;color:var(--accent-2)}
+.deploy-steps ol{margin:8px 0 8px 20px}
+.deploy-steps li{margin-bottom:6px}
 </style>
 </head>
 <body>
@@ -291,8 +316,8 @@ html[data-theme="summer"] .forum-tab.active{color:#431407}
           </div>
         </div>
         <div class="board reveal">
-          <img src="top-community.png" alt="Топ комьюнити The Wall" loading="lazy" decoding="async"
-               onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%22900%22 height=%22500%22><rect width=%22100%25%22 height=%22100%25%22 fill=%22%230e0e14%22/><text x=%2250%25%22 y=%2250%25%22 fill=%22%238d8d9c%22 font-family=%22Inter,Arial%22 font-size=%2222%22 text-anchor=%22middle%22 dominant-baseline=%22middle%22>top-community.png</text></svg>';">
+          <img src="top-community.svg" alt="Топ комьюнити The Wall — лучшие игроки, КФГ, Lua и живой чат" loading="lazy" decoding="async"
+               onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%22900%22 height=%22500%22><rect width=%22100%25%22 height=%22100%25%22 fill=%22%230e0e14%22/><text x=%2250%25%22 y=%2250%25%22 fill=%22%238d8d9c%22 font-family=%22Inter,Arial%22 font-size=%2222%22 text-anchor=%22middle%22 dominant-baseline=%22middle%22>THE WALL</text></svg>';">
         </div>
       </section>
 
@@ -330,20 +355,24 @@ html[data-theme="summer"] .forum-tab.active{color:#431407}
       <div class="forum-head"><div><div class="tag">the wall forum</div><h2>Форум</h2><p>Новости, обновления лоадера, ответы на вопросы, конфиги и Lua-скрипты от пользователей.</p></div></div>
       <div class="forum-tabs" id="forumTabs">
         <button class="forum-tab active" data-tab="news">Новости</button>
-        <button class="forum-tab" data-tab="loader">Лоадер</button>
+        <button class="forum-tab" data-tab="loader">Апдейты</button>
         <button class="forum-tab" data-tab="questions">Вопросы</button>
         <button class="forum-tab" data-tab="cfg">КФГ</button>
         <button class="forum-tab" data-tab="lua">Lua</button>
         <button class="forum-tab" data-tab="chat">Чат</button>
       </div>
       <div class="forum-panel active" data-panel="news"><div class="forum-list" id="newsList"></div></div>
-      <div class="forum-panel" data-panel="loader"><div class="forum-list" id="loaderList"></div></div>
+      <div class="forum-panel" data-panel="loader">
+        <div class="launcher-card"><div class="lc-ico">🚀</div><div class="lc-info"><h4>The Wall Launcher <span id="launcherVer">v2.0</span></h4><p>Скачай лаунчер — все читы, автообновление и запуск в один клик.</p></div><a class="btn btn-light" id="launcherDlBtn" href="https://workupload.com/file/C98zpcuprnP" target="_blank" rel="noopener">⬇ Скачать The Wall Launcher</a></div>
+        <div class="forum-list" id="loaderList"></div></div>
       <div class="forum-panel" data-panel="questions"><div class="forum-list" id="questionsList"></div></div>
       <div class="forum-panel" data-panel="cfg">
+        <div class="search-row"><input type="text" id="cfgSearch" placeholder="🔍 Поиск по названию, описанию, автору..."></div>
         <div class="upload-box" id="cfgUploadBox" style="display:none"><div class="txt"><b>КФГ от пользователей</b> — загружай свои конфиги и делись с комьюнити.</div><button class="btn btn-primary" id="cfgUploadBtn">Загрузить файл</button></div>
         <div class="forum-list" id="cfgList"></div>
       </div>
       <div class="forum-panel" data-panel="lua">
+        <div class="search-row"><input type="text" id="luaSearch" placeholder="🔍 Поиск по названию, описанию, автору..."></div>
         <div class="upload-box" id="luaUploadBox" style="display:none"><div class="txt"><b>Lua-скрипты от пользователей</b> — загружай свои скрипты и делись с комьюнити.</div><button class="btn btn-primary" id="luaUploadBtn">Загрузить файл</button></div>
         <div class="forum-list" id="luaList"></div>
       </div>
@@ -446,9 +475,27 @@ html[data-theme="summer"] .forum-tab.active{color:#431407}
   <div class="ach-toggle-list" id="achToggleList"></div>
 </div></div>
 
+
+<div class="modal-backdrop" id="deployModal"><div class="modal">
+  <button class="modal-close" data-close>✕</button>
+  <h3>Хостинг на Vercel</h3><p class="modal-sub">Пошаговая инструкция (подробно — в README.md)</p>
+  <div class="deploy-steps">
+    <ol>
+      <li>Зайди на <b>vercel.com</b> → <b>Log In</b> (можно через GitHub).</li>
+      <li>Нажми <b>Add New → Project</b> → выбери репозиторий <b>the-wall</b> → <b>Import</b>.</li>
+      <li>Framework Preset: <b>Other</b>. Build Command и Output Directory — оставь пустыми (уже настроено в <code>vercel.json</code>).</li>
+      <li>В <b>Environment Variables</b> добавь: <code>SUPABASE_URL</code>, <code>SUPABASE_SERVICE_KEY</code>, <code>ADMIN_NAME=Show</code>, <code>LAUNCHER_URL</code> (ссылка на лаунчер).</li>
+      <li>Нажми <b>Deploy</b> — через минуту сайт будет на адресе вида <code>the-wall.vercel.app</code>.</li>
+    </ol>
+    <p>⚠️ Файлы больше 4 МБ на Vercel не загрузишь (лимит serverless). Для больших файлов держи бэкенд на Render, а на Vercel — только фронтенд, либо грузи напрямую в Supabase Storage.</p>
+  </div>
+</div></div>
+
 <script>
 (()=>{'use strict';
-const API='';const ADMIN_NAME='ShowYT';
+const API='';let ADMIN_NAMES=['Show','ShowYT'];let LAUNCHER_URL='https://workupload.com/file/C98zpcuprnP';let LAUNCHER_VERSION='v2.0';const isAdmin=n=>ADMIN_NAMES.includes(n);
+function toast(msg){const t=document.getElementById('toast');if(!t)return;t.textContent=msg;t.classList.add('show');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('show'),2600)}
+async function loadConfig(){try{const c=await api('/api/config');if(c.adminNames&&c.adminNames.length)ADMIN_NAMES=c.adminNames;if(c.launcherUrl)LAUNCHER_URL=c.launcherUrl;if(c.launcherVersion)LAUNCHER_VERSION=c.launcherVersion;const b=document.getElementById('launcherDlBtn');if(b)b.href=LAUNCHER_URL;const v=document.getElementById('launcherVer');if(v)v.textContent=LAUNCHER_VERSION}catch{}}
 const $=id=>document.getElementById(id);
 const esc=s=>(s||'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
 const avaInit=n=>{n=(n||'US').trim();return (n[0]||'U').toUpperCase()+((n[1]||'').toUpperCase())};
@@ -517,14 +564,14 @@ function setMode(mode){
 const showHome=()=>{setMode('home');renderHome();scrollTo({top:0,behavior:'smooth'})};
 const showForum=()=>{setMode('forum');renderForum();scrollTo({top:0,behavior:'smooth'})};
 const showAccount=()=>{if(!getAuth())return;setMode('account');renderAccount();scrollTo({top:0,behavior:'smooth'})};
-const showAdmin=()=>{if(!getAuth()||getAuth().user.name!==ADMIN_NAME)return;setMode('admin');renderAdmin();scrollTo({top:0,behavior:'smooth'})};
+const showAdmin=()=>{if(!getAuth()||!isAdmin(getAuth().user.name))return;setMode('admin');renderAdmin();scrollTo({top:0,behavior:'smooth'})};
 const showProfile=n=>{setMode('profile');renderProfile(n);scrollTo({top:0,behavior:'smooth'})};
 
 const headerActions=$('headerActions'),navAccount=$('navAccount'),navForum=$('navForum'),navAdmin=$('navAdmin');
 function updateHeader(){
   const a=getAuth();const u=a?a.user:null;
   navAccount.style.display=a?'inline-flex':'none';
-  navAdmin.style.display=(a&&a.user.name===ADMIN_NAME)?'inline-flex':'none';
+  navAdmin.style.display=(a&&isAdmin(a.user.name))?'inline-flex':'none';
   let html=`<a class="btn btn-ghost" href="https://vk.ru/club244311821" target="_blank" rel="noopener">VK</a><a class="btn btn-primary" href="https://www.youtube.com/@The_Wall_Community-Offical" target="_blank" rel="noopener">YouTube</a>`;
   if(u){
     const av=u.avatar?`<img src="${esc(u.avatar)}" onerror="this.remove()">`:avaInit(u.name);
@@ -537,7 +584,7 @@ function updateHeader(){
   else{$('openLogin').addEventListener('click',()=>{closeAllModals();openModal(modals.login)});$('openRegister').addEventListener('click',()=>{closeAllModals();openModal(modals.register)})}
 }
 
-const modals={login:$('loginModal'),register:$('registerModal'),profile:$('profileModal'),upload:$('uploadModal'),post:$('postModal'),ach:$('achModal')};
+const modals={login:$('loginModal'),register:$('registerModal'),profile:$('profileModal'),upload:$('uploadModal'),post:$('postModal'),ach:$('achModal'),deploy:$('deployModal')};
 const openModal=m=>m&&m.classList.add('show');
 const closeAllModals=()=>Object.values(modals).forEach(m=>m&&m.classList.remove('show'));
 document.querySelectorAll('[data-close]').forEach(b=>b.addEventListener('click',closeAllModals));
@@ -621,7 +668,7 @@ function renderAccount(){
       </div>
     </div>`;
   $('accEditBtn').addEventListener('click',openProfileModal);
-  $('accDownloadBtn').addEventListener('click',()=>window.open('https://workupload.com/file/C98zpcuprnP','_blank','noopener'));
+  $('accDownloadBtn').addEventListener('click',()=>window.open(LAUNCHER_URL,'_blank','noopener'));
   $('accLogoutBtn').addEventListener('click',logout);
   page.querySelectorAll('[data-theme-btn]').forEach(b=>b.addEventListener('click',()=>{applyTheme(b.dataset.themeBtn);renderAccount()}));
 }
@@ -642,20 +689,22 @@ function renderForum(){renderPosts();renderQuestions();renderFiles();renderChat(
 function renderPosts(){
   ['news','loader'].forEach(kind=>{
     const list=$(kind+'List');const items=postsCache.filter(p=>p.kind===kind);
-    const a=getAuth(),can=a&&a.user.name===ADMIN_NAME;
+    const a=getAuth(),can=a&&isAdmin(a.user.name);
     let h='';
-    if(can)h+=`<div class="upload-box"><div class="txt"><b>${kind==='news'?'Новости':'Лоадер'}</b> — только ${ADMIN_NAME} может писать сюда.</div><button class="btn btn-primary" data-new-post="${kind}">Написать пост</button></div>`;
+    if(can)h+=`<div class="upload-box"><div class="txt"><b>${kind==='news'?'Новости':'Апдейты'}</b> — писать может только ${ADMIN_NAMES[0]}.</div><button class="btn btn-primary" data-new-post="${kind}">Написать пост</button></div>`;
+    else h+=`<div class="upload-box"><div class="txt">${kind==='news'?'Новости':'Апдейты'} публикует только <b>${ADMIN_NAMES[0]}</b>.${kind==='loader'?' Скачай лаунчер по кнопке выше!':''}</div></div>`;
     if(!items.length)h+='<div class="forum-empty">Пока пусто.</div>';
-    else h+=items.map(p=>`<div class="forum-card" data-post="${p.id}" style="cursor:pointer"><div class="top"><span class="badge">${kind==='news'?'Новости':'Лоадер'}</span><span class="date">${esc(p.date)}</span></div><h4>${esc(p.title)}</h4><p>${esc(p.text)}</p><div class="meta"><span class="author">👤 ${esc(p.author)}</span><span>👁 ${p.views||0}</span></div></div>`).join('');
+    else h+=items.map(p=>`<div class="forum-card" data-post="${p.id}" style="cursor:pointer"><div class="top"><span class="badge">${kind==='news'?'Новости':'Апдейты'}</span><span class="date">${esc(p.date)}</span></div><h4>${esc(p.title)}</h4><p>${esc(p.text)}</p><div class="meta"><span class="author">👤 ${esc(p.author)}</span><span>👁 ${p.views||0}</span>${kind==='loader'?`<a class="dl-btn" href="${esc(LAUNCHER_URL)}" target="_blank" rel="noopener" onclick="event.stopPropagation()">⬇ Скачать The Wall Launcher</a>`:''}${can?`<button class="del-btn" data-del-post="${p.id}" onclick="event.stopPropagation()">🗑 Удалить</button>`:''}</div></div>`).join('');
     list.innerHTML=h;
     list.querySelectorAll('[data-new-post]').forEach(b=>b.addEventListener('click',()=>{const k=b.dataset.newPost;$('postTitle').textContent=k==='news'?'Новая новость':'Новый пост лоадера';$('postForm').dataset.kind=k;$('postForm').reset();$('postError').classList.remove('show');closeAllModals();openModal(modals.post)}));
-    list.querySelectorAll('[data-post]').forEach(c=>c.addEventListener('click',async()=>{try{const r=await api('/api/posts/'+c.dataset.post+'/view',{method:'POST'});const m=c.querySelector('.meta span:last-child');if(m)m.textContent='👁 '+r.views}catch{}}));
+    list.querySelectorAll('[data-post]').forEach(c=>c.addEventListener('click',async()=>{try{const r=await api('/api/posts/'+c.dataset.post+'/view',{method:'POST'});const m=c.querySelector('.meta span:nth-child(2)');if(m)m.textContent='👁 '+r.views}catch{}}));
+    list.querySelectorAll('[data-del-post]').forEach(b=>b.addEventListener('click',async()=>{if(!confirm('Удалить пост?'))return;const a2=getAuth();try{await api('/api/posts/'+b.dataset.delPost,{method:'DELETE',body:JSON.stringify({auth_name:a2.user.name,pass:a2.pass})});toast('Пост удалён');await loadAll();renderPosts()}catch(e){toast(e.message)}}));
   });
 }
 $('postForm').addEventListener('submit',async e=>{
   e.preventDefault();const err=$('postError');err.classList.remove('show');
   const a=getAuth();if(!a)return;
-  try{await api('/api/posts',{method:'POST',body:JSON.stringify({author:a.user.name,kind:$('postForm').dataset.kind||'news',title:$('postHead').value.trim(),text:$('postText').value.trim()})});closeAllModals();await loadAll();renderPosts()}
+  try{await api('/api/posts',{method:'POST',body:JSON.stringify({author:a.user.name,pass:a.pass,kind:$('postForm').dataset.kind||'news',title:$('postHead').value.trim(),text:$('postText').value.trim()})});closeAllModals();toast('Опубликовано!');await loadAll();renderPosts()}
   catch(ex){err.textContent=ex.message;err.classList.add('show')}
 });
 const QUESTIONS=[{id:1,title:'Почему лоадер просит обновление?',text:'Обновления выходят часто, чтобы читы оставались актуальными.',date:'сегодня',replies:9},{id:2,title:'Можно ли использовать на разных аккаунтах?',text:'Да, но не одновременно.',date:'вчера',replies:7}];
@@ -664,16 +713,20 @@ function renderQuestions(){
   list.innerHTML=QUESTIONS.map(q=>`<div class="forum-card"><div class="top"><span class="badge">Вопросы</span><span class="date">${esc(q.date)}</span></div><h4>${esc(q.title)}</h4><p>${esc(q.text)}</p><div class="meta"><span>👁 0</span><span>💬 ${q.replies}</span></div></div>`).join('');
 }
 function renderFiles(){
-  ['cfg','lua'].forEach(cat=>{
-    const list=$(cat+'List');const items=filesCache.filter(f=>f.category===cat);
-    if(!items.length){list.innerHTML='<div class="forum-empty">Пока никто ничего не загрузил в этот раздел. Будь первым!</div>';return}
-    list.innerHTML=items.map(f=>`<div class="forum-card"><div class="top"><span class="badge">${cat==='cfg'?'КФГ':'Lua'}</span><span class="date">${esc(f.date)}</span></div><h4>${esc(f.title)}</h4><p>${esc(f.description||f.desc||'')}</p><div class="meta"><span class="author" data-author="${esc(f.author)}" style="cursor:pointer">👤 ${esc(f.author)}</span><span>📎 ${esc(f.file_name)}</span><span>${fmtSize(f.file_size)}</span><a class="dl-btn" href="${esc(f.file_url)}" target="_blank" rel="noopener">⬇ Скачать</a></div></div>`).join('');
-  });
   const a=getAuth();
+  ['cfg','lua'].forEach(cat=>{
+    const list=$(cat+'List');const q=($(cat+'Search')?$(cat+'Search').value:'').toLowerCase().trim();
+    let items=filesCache.filter(f=>f.category===cat);
+    if(q)items=items.filter(f=>(f.title+' '+(f.description||'')+' '+f.author).toLowerCase().includes(q));
+    if(!items.length){list.innerHTML='<div class="forum-empty">'+(q?'Ничего не найдено по запросу.':'Пока никто ничего не загрузил в этот раздел. Будь первым!')+'</div>';return}
+    list.innerHTML=items.map(f=>{const mine=a&&(a.user.name===f.author||isAdmin(a.user.name));return `<div class="forum-card"><div class="top"><span class="badge">${cat==='cfg'?'КФГ':'Lua'}</span><span class="date">${esc(f.date)}</span></div><h4>${esc(f.title)}</h4><p>${esc(f.description||f.desc||'')}</p><div class="meta"><span class="author" data-author="${esc(f.author)}" style="cursor:pointer">👤 ${esc(f.author)}</span><span>📎 ${esc(f.file_name)}</span><span>${fmtSize(f.file_size)}</span><a class="dl-btn" href="${esc(f.file_url)}" target="_blank" rel="noopener">⬇ Скачать</a>${mine?`<button class="del-btn" data-del-file="${f.id}">🗑 Удалить</button>`:''}</div></div>`}).join('');
+    list.querySelectorAll('[data-del-file]').forEach(b=>b.addEventListener('click',async()=>{if(!confirm('Удалить файл?'))return;const a2=getAuth();try{await api('/api/files/'+b.dataset.delFile,{method:'DELETE',body:JSON.stringify({auth_name:a2.user.name,pass:a2.pass})});toast('Файл удалён');await loadAll();renderFiles()}catch(e){toast(e.message)}}));
+  });
   $('cfgUploadBox').style.display=a?'flex':'none';
   $('luaUploadBox').style.display=a?'flex':'none';
   document.querySelectorAll('.author[data-author]').forEach(el=>el.addEventListener('click',()=>showProfile(el.dataset.author)));
 }
+['cfgSearch','luaSearch'].forEach(id=>{const el=$(id);if(el)el.addEventListener('input',()=>renderFiles())});
 let uploadCat='cfg';
 $('cfgUploadBtn').addEventListener('click',()=>{if(!getAuth()){openModal(modals.login);return}uploadCat='cfg';$('uploadTitle').textContent='Загрузить КФГ';$('uploadForm').reset();$('uploadError').classList.remove('show');closeAllModals();openModal(modals.upload)});
 $('luaUploadBtn').addEventListener('click',()=>{if(!getAuth()){openModal(modals.login);return}uploadCat='lua';$('uploadTitle').textContent='Загрузить Lua-скрипт';$('uploadForm').reset();$('uploadError').classList.remove('show');closeAllModals();openModal(modals.upload)});
@@ -684,21 +737,23 @@ $('uploadForm').addEventListener('submit',async e=>{
   if(!title){err.textContent='Введи название';err.classList.add('show');return}
   if(!desc){err.textContent='Добавь описание';err.classList.add('show');return}
   if(!file){err.textContent='Выбери файл';err.classList.add('show');return}
-  const fd=new FormData();fd.append('author',a.user.name);fd.append('category',uploadCat);fd.append('title',title);fd.append('desc',desc);fd.append('file',file);
-  try{const r=await fetch('/api/files',{method:'POST',body:fd});const data=await r.json().catch(()=>({error:'bad json'}));if(!r.ok)throw new Error(data.error||'err');closeAllModals();await loadAll();renderFiles()}
+  const fd=new FormData();fd.append('author',a.user.name);fd.append('pass',a.pass);fd.append('category',uploadCat);fd.append('title',title);fd.append('desc',desc);fd.append('file',file);
+  try{const r=await fetch('/api/files',{method:'POST',body:fd});const data=await r.json().catch(()=>({error:'bad json'}));if(!r.ok)throw new Error(data.error||'err');closeAllModals();toast('Файл загружен!');await loadAll();renderFiles()}
   catch(ex){err.textContent=ex.message;err.classList.add('show')}
 });
 function renderChat(){
   const feed=$('chatFeed');
   if(!chatCache.length){feed.innerHTML='<div class="forum-empty">Чат пуст. Напиши первое сообщение!</div>';return}
-  feed.innerHTML=chatCache.map(m=>{const u=findUser(m.author);const av=u&&u.avatar?`<img src="${esc(u.avatar)}" onerror="this.remove()">`:avaInit(m.author);return `<div class="chat-msg"><div class="ava">${av}</div><div class="bubble"><div class="who">${esc(m.author)}<span>${esc(m.date||'')}</span></div><div class="text">${esc(m.text)}</div></div></div>`}).join('');
+  const me=getAuth();const meAdmin=me&&isAdmin(me.user.name);
+  feed.innerHTML=chatCache.map(m=>{const u=findUser(m.author);const av=u&&u.avatar?`<img src="${esc(u.avatar)}" onerror="this.remove()">`:avaInit(m.author);return `<div class="chat-msg"><div class="ava">${av}</div><div class="bubble"><div class="who">${esc(m.author)}<span>${esc(m.date||'')}</span>${meAdmin?`<button class="del-btn" style="float:right;padding:2px 8px" data-del-chat="${m.id}">🗑</button>`:''}</div><div class="text">${esc(m.text)}</div></div></div>`}).join('');
+  feed.querySelectorAll('[data-del-chat]').forEach(b=>b.addEventListener('click',async()=>{if(!confirm('Удалить сообщение?'))return;const a2=getAuth();try{await api('/api/chat/'+b.dataset.delChat,{method:'DELETE',body:JSON.stringify({auth_name:a2.user.name,pass:a2.pass})});toast('Сообщение удалено');await loadAll();renderChat()}catch(e){toast(e.message)}}));
   feed.scrollTop=feed.scrollHeight;
 }
 $('chatForm').addEventListener('submit',async e=>{
   e.preventDefault();const a=getAuth();if(!a){openModal(modals.login);return}
   const t=$('chatInput').value.trim();if(!t)return;
-  try{await api('/api/chat',{method:'POST',body:JSON.stringify({author:a.user.name,text:t})});$('chatInput').value='';await loadAll();renderChat()}
-  catch(ex){alert(ex.message)}
+  try{await api('/api/chat',{method:'POST',body:JSON.stringify({author:a.user.name,pass:a.pass,text:t})});$('chatInput').value='';await loadAll();renderChat()}
+  catch(ex){toast(ex.message)}
 });
 
 function renderProfile(name){
@@ -724,13 +779,17 @@ function renderProfile(name){
 
 function renderAdmin(){
   const page=$('adminPage');const a=getAuth();
-  if(!a||a.user.name!==ADMIN_NAME){page.innerHTML=`<div class="forum-empty">Доступ только для ${ADMIN_NAME}.</div>`;return}
-  page.innerHTML=`<div class="admin-head"><div class="big-ava">A</div><div><h2>Админ-панель</h2><p>Только ${ADMIN_NAME}</p></div></div><div class="admin-list">${!usersCache.length?'<div class="forum-empty">Нет пользователей.</div>':usersCache.map(u=>`<div class="admin-user"><div class="ava">${avaInit(u.name)}</div><div class="info"><div class="n">${esc(u.name)} · ${u.score||0} очк.</div><div class="r">${esc(u.email||'')} · с ${u.joined||'—'}</div></div><div class="actions"><button class="admin-btn admin-btn-score" data-score-add="${esc(u.name)}">+1</button><button class="admin-btn admin-btn-score" data-score-rem="${esc(u.name)}">−1</button><button class="admin-btn admin-btn-ach" data-ach="${esc(u.name)}">Ачивки</button>${u.banned?`<button class="admin-btn admin-btn-unban" data-unban="${esc(u.name)}">Разбанить</button>`:`<button class="admin-btn admin-btn-ban" data-ban="${esc(u.name)}">Забанить</button>`}</div></div>`).join('')}</div>`;
-  page.querySelectorAll('[data-score-add]').forEach(b=>b.addEventListener('click',async()=>{await api('/api/admin/score',{method:'POST',body:JSON.stringify({auth_name:a.user.name,target:b.dataset.scoreAdd,delta:1})});await loadAll();renderAdmin();renderMembers()}));
-  page.querySelectorAll('[data-score-rem]').forEach(b=>b.addEventListener('click',async()=>{await api('/api/admin/score',{method:'POST',body:JSON.stringify({auth_name:a.user.name,target:b.dataset.scoreRem,delta:-1})});await loadAll();renderAdmin();renderMembers()}));
-  page.querySelectorAll('[data-ban]').forEach(b=>b.addEventListener('click',async()=>{await api('/api/admin/ban',{method:'POST',body:JSON.stringify({auth_name:a.user.name,target:b.dataset.ban,banned:true})});await loadAll();renderAdmin();renderMembers()}));
-  page.querySelectorAll('[data-unban]').forEach(b=>b.addEventListener('click',async()=>{await api('/api/admin/ban',{method:'POST',body:JSON.stringify({auth_name:a.user.name,target:b.dataset.unban,banned:false})});await loadAll();renderAdmin();renderMembers()}));
+  if(!a||!isAdmin(a.user.name)){page.innerHTML=`<div class="forum-empty">Доступ только для ${ADMIN_NAMES[0]}.</div>`;return}
+  page.innerHTML=`<div class="admin-head"><div class="big-ava">A</div><div><h2>Админ-панель</h2><p>Только ${ADMIN_NAMES[0]} · управление пользователями и контентом</p></div></div><div class="admin-stats" id="adminStats"><div class="admin-stat"><div class="v">…</div><div class="l">загрузка</div></div></div><div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:18px"><button class="btn btn-primary" id="adminNewNews">📰 Новая новость</button><button class="btn btn-light" id="adminNewUpdate">🚀 Новый апдейт</button><button class="btn btn-ghost" id="adminDeployHelp">☁️ Хостинг на Vercel</button></div><div class="admin-list">${!usersCache.length?'<div class="forum-empty">Нет пользователей.</div>':usersCache.map(u=>`<div class="admin-user"><div class="ava">${avaInit(u.name)}</div><div class="info"><div class="n">${esc(u.name)} · ${u.score||0} очк.</div><div class="r">${esc(u.email||'')} · с ${u.joined||'—'}</div></div><div class="actions"><button class="admin-btn admin-btn-score" data-score-add="${esc(u.name)}">+1</button><button class="admin-btn admin-btn-score" data-score-rem="${esc(u.name)}">−1</button><button class="admin-btn admin-btn-ach" data-ach="${esc(u.name)}">Ачивки</button>${u.banned?`<button class="admin-btn admin-btn-unban" data-unban="${esc(u.name)}">Разбанить</button>`:`<button class="admin-btn admin-btn-ban" data-ban="${esc(u.name)}">Забанить</button>`}</div></div>`).join('')}</div>`;
+  page.querySelectorAll('[data-score-add]').forEach(b=>b.addEventListener('click',async()=>{await api('/api/admin/score',{method:'POST',body:JSON.stringify({auth_name:a.user.name,pass:a.pass,target:b.dataset.scoreAdd,delta:1})});await loadAll();renderAdmin();renderMembers()}));
+  page.querySelectorAll('[data-score-rem]').forEach(b=>b.addEventListener('click',async()=>{await api('/api/admin/score',{method:'POST',body:JSON.stringify({auth_name:a.user.name,pass:a.pass,target:b.dataset.scoreRem,delta:-1})});await loadAll();renderAdmin();renderMembers()}));
+  page.querySelectorAll('[data-ban]').forEach(b=>b.addEventListener('click',async()=>{await api('/api/admin/ban',{method:'POST',body:JSON.stringify({auth_name:a.user.name,pass:a.pass,target:b.dataset.ban,banned:true})});await loadAll();renderAdmin();renderMembers()}));
+  page.querySelectorAll('[data-unban]').forEach(b=>b.addEventListener('click',async()=>{await api('/api/admin/ban',{method:'POST',body:JSON.stringify({auth_name:a.user.name,pass:a.pass,target:b.dataset.unban,banned:false})});await loadAll();renderAdmin();renderMembers()}));
   page.querySelectorAll('[data-ach]').forEach(b=>b.addEventListener('click',()=>openAchModal(b.dataset.ach)));
+  api('/api/admin/stats',{method:'POST',body:JSON.stringify({auth_name:a.user.name,pass:a.pass})}).then(st=>{const el=$('adminStats');if(el)el.innerHTML=`<div class="admin-stat"><div class="v">${st.users||0}</div><div class="l">пользователей</div></div><div class="admin-stat"><div class="v">${st.posts||0}</div><div class="l">постов</div></div><div class="admin-stat"><div class="v">${st.files||0}</div><div class="l">файлов</div></div><div class="admin-stat"><div class="v">${st.chat||0}</div><div class="l">сообщений</div></div>`}).catch(()=>{});
+  const nn=$('adminNewNews');if(nn)nn.addEventListener('click',()=>{$('postTitle').textContent='Новая новость';$('postForm').dataset.kind='news';$('postForm').reset();$('postError').classList.remove('show');closeAllModals();openModal(modals.post)});
+  const nu=$('adminNewUpdate');if(nu)nu.addEventListener('click',()=>{$('postTitle').textContent='Новый апдейт лаунчера';$('postForm').dataset.kind='loader';$('postForm').reset();$('postError').classList.remove('show');closeAllModals();openModal(modals.post)});
+  const dh=$('adminDeployHelp');if(dh)dh.addEventListener('click',()=>{closeAllModals();openModal(modals.deploy)});
 }
 function openAchModal(name){
   const u=findUser(name);if(!u)return;const a=getAuth();
@@ -739,7 +798,7 @@ function openAchModal(name){
   list.innerHTML=ACH_KEYS.map(k=>`<label class="ach-toggle"><input type="checkbox" data-k="${k}" ${got.includes(k)?'checked':''}><span class="ico">${ACH[k].icon}</span><span><span class="lbl">${esc(ACH[k].name)}</span><br><span class="sub">${esc(ACH[k].cond)}${ACH[k].manual?' · ручная':''}</span></span></label>`).join('');
   list.querySelectorAll('input[data-k]').forEach(cb=>cb.addEventListener('change',async()=>{
     const arr=Array.from(list.querySelectorAll('input:checked')).map(x=>x.dataset.k);
-    await api('/api/admin/achievements',{method:'POST',body:JSON.stringify({auth_name:a.user.name,target:name,achievements:arr})});
+    await api('/api/admin/achievements',{method:'POST',body:JSON.stringify({auth_name:a.user.name,pass:a.pass,target:name,achievements:arr})});
     await loadAll();renderMembers();
   }));
   closeAllModals();openModal(modals.ach);
@@ -770,8 +829,10 @@ if('IntersectionObserver' in window){const io=new IntersectionObserver(es=>{es.f
 const header=$('header');let ticking=false;addEventListener('scroll',()=>{if(ticking)return;ticking=true;requestAnimationFrame(()=>{header.classList.toggle('scrolled',scrollY>20);ticking=false})},{passive:true});
 const faqItems=document.querySelectorAll('.faq-item');faqItems.forEach(i=>i.addEventListener('toggle',()=>{if(i.open)faqItems.forEach(o=>{if(o!==i)o.open=false})}));
 
-(async()=>{updateHeader();await loadAll();refreshAll()})();
+(async()=>{updateHeader();await loadConfig();await loadAll();refreshAll()})();
+setInterval(async()=>{if(document.hidden||!document.body.classList.contains('forum-mode'))return;try{const c=await api('/api/chat');if(JSON.stringify(c)!==JSON.stringify(chatCache)){chatCache=c;renderChat()}}catch{}},5000);
 })();
 </script>
+<div id="toast"></div>
 </body>
 </html>
